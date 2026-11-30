@@ -211,5 +211,7 @@ Object oSelectjugador is a cWebView
                 // This may be the start of a drilldown query or some kind of custom query.
                 // You may want to check NavigateData.NamedValues.
         Case End
+        Send SetHeaderCaption "Lista de Jugadores"
+        Send SetBreadcrumbCaption "Jugadores"
     End_Procedure
 End_Object

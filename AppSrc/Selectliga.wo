@@ -211,6 +211,8 @@ Object oSelectliga is a cWebView
             Case Else // must be nfUndefined
                 // This may be the start of a drilldown query or some kind of custom query.
                 // You may want to check NavigateData.NamedValues.
-        Case End
+        Case End      
+        Send SetHeaderCaption "Lista de Ligas"
+        Send SetBreadcrumbCaption "Ligas"
     End_Procedure
 End_Object

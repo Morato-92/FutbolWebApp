@@ -81,13 +81,13 @@ Object oZoomjugador is a cWebView
             Set piRowIndex to 4
             Set pbPromptButton to True
 
-           WebRegisterPath ntNavigateForward oSelectequipo
+            WebRegisterPath ntNavigateForward oSelectequipo
 
-           Procedure OnPrompt
-               Send NavigatePath
-           End_Procedure
-           
+            Procedure OnPrompt
+                Send NavigatePath
+            End_Procedure
         End_Object
+
         Object oVerPosicionesBtn is a cWebButton
             Set psCaption to "Ver posiciones"
 
@@ -97,6 +97,7 @@ Object oZoomjugador is a cWebView
                 Send NavigatePath
             End_Procedure
         End_Object
+
         WebSetResponsive piColumnCount rmMobile to 6
     End_Object
 
@@ -192,31 +193,27 @@ Object oZoomjugador is a cWebView
     // Add code to customize your Zoom View based on how it was invoked.
     // Use NavigateData to determine the context this view will be used in.
     Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
-        // if this view is being used in multiple contexts, you may need a block of code
-        // like this to handle customizations. This would include hiding rows and buttons
-        // (WebSet pbRender) and changing the values of various captions.
         Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
-                // If from main, this is a probably a main file Select to Zoom.
-                // This is the most typical way to navigate to a zoom.
                 Case Break
             Case (NavigateData.eNavigateType = nfFromParent)
-                // If from parent, this is a constrained drill down.
-                // If needed, you could check NavigateData.iTable to determine the constraining parent.
-                // This would be unusual - normally you drill down from a parent to a list (Select view).
                 Case Break
             Case (NavigateData.eNavigateType = nfFromChild)
-                // If from child, this is a probably a parent Zoom from a Zoom.
-                // This is unusual, but it might be used for adding a new child record.
                 Case Break
             Case Else // must be nfUndefined
-                // This may be the start of a query or this may be used for some kind of custom operation.
-                // You may want to check NavigateData.NamedValues.
         Case End
 
-        // Action buttons can be changed dynamically during a Zoom's display lifetime.
-        // It's best to set these buttons in their own procedure so you can change later.
         Send SetActionButtons
+
+        // MEJORA VISUAL: Personalizar título y breadcrumb
+        If (HasRecord(Server(Self))) Begin
+            Send SetHeaderCaption ("Jugador: " * jugador.Nombre)
+            Send SetBreadcrumbCaption ("Jugador: " * jugador.Nombre * " " * jugador.Apellido)
+        End
+        Else Begin
+            Send SetHeaderCaption "Nuevo jugador"
+            Send SetBreadcrumbCaption "Nuevo"
+        End
     End_Procedure
 
     Procedure MyDeleteConfirmation Handle hmCallBack

@@ -75,7 +75,6 @@ Object oZoomLiga is a cWebView
             End_Procedure
         End_Object
 
-        // ¡CLAVE: Group que envuelve la lista, como hace el profesor!
         Object oEquiposGroup is a cWebGroup
             Set piColumnCount to 12
             Set piColumnSpan to 12
@@ -171,8 +170,18 @@ Object oZoomLiga is a cWebView
         Send NavigateClose Self
     End_Procedure
 
+    // MEJORA VISUAL: Personalizar título y breadcrumb
     Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
         Send SetActionButtons
+        
+        If (HasRecord(Server(Self))) Begin
+            Send SetHeaderCaption ("Liga: " * liga.Nombre)
+            Send SetBreadcrumbCaption ("Liga: " * liga.Nombre * " - " * liga.Pais)
+        End
+        Else Begin
+            Send SetHeaderCaption "Nueva liga"
+            Send SetBreadcrumbCaption "Nueva"
+        End
     End_Procedure
 
     Procedure MyDeleteConfirmation Handle hmCallBack
