@@ -15,21 +15,24 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Add_Client_File to jugadorposicion.File_Number
 
         // ============================================
-        // SPRINT 4 - FASE 1: CONSTRUCCIÓN DE LA CLASE
+        // FASE 1: CONSTRUCCIÓN DE LA CLASE
         // ============================================
-
-        // 1. Proteger la Primary Key (ID)
         Set Key_Field_State Field jugador.ID to True
-
-        // 2. Nombre y Apellido: no modificables visualmente
         Set Field_Option Field jugador.Nombre DD_NOENTER to True
         Set Field_Option Field jugador.Apellido DD_NOENTER to True
-
-        // 3. Campos NOT NULL: obligatorios para guardar
         Set Field_Option Field jugador.Nacionalidad DD_REQUIRED to True
         Set Field_Option Field jugador.EquipoID DD_REQUIRED to True
 
-        // Foreign field options (ya existentes)
+        // ============================================
+        // FASE 3: VALIDACIÓN DE NACIONALIDAD
+        // ============================================
+        Object oNacionalidadValidation is a CodeValidationTable
+            Set Type_Value to "NACION"
+        End_Object
+
+        Set Field_Value_Table Field jugador.Nacionalidad to oNacionalidadValidation
+
+        // Foreign field options
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True

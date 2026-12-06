@@ -1,9 +1,11 @@
 ﻿Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebGroup.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
+Use cWebButton.pkg
 Use cjugadorDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cligaDataDictionary.dd
@@ -63,7 +65,11 @@ Object oZoomjugador is a cWebView
             Set piRowIndex to 2
         End_Object
 
-        Object ojugador_Nacionalidad is a cWebForm
+        // ============================================
+        // SPRINT 4 - FASE 3: NACIONALIDAD COMO COMBO
+        // (se alimenta de la Validation_Table del DD)
+        // ============================================
+        Object ojugador_Nacionalidad is a cWebCombo
             Entry_Item jugador.Nacionalidad
             Set psLabel to "Nacionalidad"
             Set peLabelPosition to lpTop
