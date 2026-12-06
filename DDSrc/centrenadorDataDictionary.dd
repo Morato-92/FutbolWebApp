@@ -11,19 +11,10 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Add_Server_File to equipo.File_Number
 
-        // ============================================
-        // SPRINT 4 - FASE 1: CONSTRUCCIÓN DE LA CLASE
-        // ============================================
-
-        // 1. Proteger la Primary Key
+        // FASE 1
         Set Key_Field_State Field entrenador.ID to True
-
-        // 2. Nombre y Apellido: no modificables visualmente
         Set Field_Option Field entrenador.Nombre DD_NOENTER to True
         Set Field_Option Field entrenador.Apellido DD_NOENTER to True
-
-        // 3. Campos NOT NULL
-        //    (EquipoID NO es required: en Fase 2 lo dejaremos NULL al despedir)
         Set Field_Option Field entrenador.Nacionalidad DD_REQUIRED to True
 
         // Foreign field options

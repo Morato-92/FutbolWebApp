@@ -4,6 +4,7 @@ Use cWebForm.pkg
 Use cWebGroup.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
+Use cWebButton.pkg
 Use centrenadorDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cligaDataDictionary.dd
@@ -34,7 +35,7 @@ Object oZoomentrenador is a cWebView
 
     Object oWebMainPanel is a cWebPanel
         Set piColumnCount to 12
-        Set piRowCount to 5
+        Set piRowCount to 6
 
         Object oentrenador_ID is a cWebForm
             Entry_Item entrenador.ID
@@ -85,6 +86,38 @@ Object oZoomentrenador is a cWebView
 
             Procedure OnPrompt
                 Send NavigatePath
+            End_Procedure
+        End_Object
+
+        // ============================================
+        // BOTÓN DESPEDIR (FASE 2)
+        // ============================================
+        Object oDespedirBtn is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set piRowIndex to 5
+
+            Procedure OnClick
+                Integer iEntrenadorID
+
+                // 1. Obtener el ID del entrenador actual desde el DD
+                Get Field_Current_Value of oentrenador_DD Field entrenador.ID to iEntrenadorID
+
+                // 2. Cargar el registro en el FILE BUFFER (buscar por PK)
+                Move iEntrenadorID to entrenador.ID
+                Find EQ entrenador.ID
+
+                If (Found) Begin
+                    // 3. Marcar EquipoID (columna 5) como NULL ANTES de guardar
+                    Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+
+                    // 4. Guardar directamente en MySQL con NULL real
+                    SaveRecord entrenador
+                End
+
+                // 5. Refrescar el DD para que la vista muestre el cambio
+                Send RefreshRecord of oentrenador_DD
             End_Procedure
         End_Object
 
@@ -172,7 +205,6 @@ Object oZoomentrenador is a cWebView
         Send NavigateClose Self
     End_Procedure
 
-    // MEJORA VISUAL: Personalizar título y breadcrumb
     Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
         Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
@@ -186,7 +218,6 @@ Object oZoomentrenador is a cWebView
 
         Send SetActionButtons
         
-        // Personalizar título y breadcrumb
         If (HasRecord(Server(Self))) Begin
             Send SetHeaderCaption ("Entrenador: " * entrenador.Nombre * " " * entrenador.Apellido)
             Send SetBreadcrumbCaption ("Entrenador: " * entrenador.Nombre * " " * entrenador.Apellido)
