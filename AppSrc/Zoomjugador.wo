@@ -207,7 +207,7 @@ Object oZoomjugador is a cWebView
 
         // MEJORA VISUAL: Personalizar título y breadcrumb
         If (HasRecord(Server(Self))) Begin
-            Send SetHeaderCaption ("Jugador: " * jugador.Nombre)
+            Send SetHeaderCaption ("Jugador: " * jugador.Nombre * " " * jugador.Apellido)
             Send SetBreadcrumbCaption ("Jugador: " * jugador.Nombre * " " * jugador.Apellido)
         End
         Else Begin

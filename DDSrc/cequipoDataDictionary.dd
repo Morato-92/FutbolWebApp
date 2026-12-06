@@ -6,7 +6,7 @@ Open jugador
 Open liga
 
 Class cequipoDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to equipo.File_Number
@@ -16,6 +16,20 @@ Class cequipoDataDictionary is a DataDictionary
         Set Add_Client_File to entrenador.File_Number
         Set Add_Client_File to jugador.File_Number
 
+        // ============================================
+        // SPRINT 4 - FASE 1: CONSTRUCCIÓN DE LA CLASE
+        // ============================================
+
+        // 1. Proteger la Primary Key
+        Set Key_Field_State Field equipo.ID to True
+
+        // 2. Nombre: no modificable visualmente
+        Set Field_Option Field equipo.Nombre DD_NOENTER to True
+
+        // 3. Campos NOT NULL
+        Set Field_Option Field equipo.LigaID DD_REQUIRED to True
+
+        // Foreign field options
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
