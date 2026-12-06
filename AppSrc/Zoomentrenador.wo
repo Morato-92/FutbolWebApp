@@ -188,7 +188,7 @@ Object oZoomentrenador is a cWebView
         
         // Personalizar título y breadcrumb
         If (HasRecord(Server(Self))) Begin
-            Send SetHeaderCaption ("Entrenador: " * entrenador.Nombre)
+            Send SetHeaderCaption ("Entrenador: " * entrenador.Nombre * " " * entrenador.Apellido)
             Send SetBreadcrumbCaption ("Entrenador: " * entrenador.Nombre * " " * entrenador.Apellido)
         End
         Else Begin
