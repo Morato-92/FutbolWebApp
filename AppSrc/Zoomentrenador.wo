@@ -1,6 +1,7 @@
 ﻿Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebGroup.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
@@ -64,7 +65,11 @@ Object oZoomentrenador is a cWebView
             Set piRowIndex to 2
         End_Object
 
-        Object oentrenador_Nacionalidad is a cWebForm
+        // ============================================
+        // SPRINT 4 - FASE 3: NACIONALIDAD COMO COMBO
+        // (se alimenta de la Validation_Table del DD)
+        // ============================================
+        Object oentrenador_Nacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set psLabel to "Nacionalidad"
             Set peLabelPosition to lpTop
