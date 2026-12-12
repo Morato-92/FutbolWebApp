@@ -90,24 +90,62 @@ Object oSelectjugadorposicion is a cWebView
     Object oActionGroup is a cWebMenuGroup
         Set psGroupName to "MainActions"
 
+        // ============================================
+        // SPRINT 5 - RAMA 3: BOTON ANADIR
+        // Sintaxis segun doc oficial Request_Find y Found
+        // ============================================
         Object oAnadirBtn is a cWebMenuItem
             Set psCaption to "Anadir posicion"
             Procedure OnClick
-                // TODO: Rama 3
+                Integer iJugadorID
+                Integer iPosicionID
+                Boolean bExiste
+
+                // 1. ID del jugador (siempre el mismo, viene from-parent)
+                Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
+
+                // 2. ID de la posicion clicada en la lista izquierda
+                Get Field_Current_Value of oposicionesTotales_DD Field posicion.ID to iPosicionID
+
+                // 3. Limpiar buffer del DD (doc: Send Clear of oDD)
+                Send Clear of ojugadorposicion_DD
+
+                // 4. Meter valores en el FILE buffer para la busqueda
+                //    (doc: Move 12 to Customer.Id)
+                Move iJugadorID to jugadorposicion.JugadorID
+                Move iPosicionID to jugadorposicion.PosicionID
+
+                // 5. Buscar si ya existe (doc: Send Request_Find of oDD EQ File_Number index)
+                Send Request_Find of ojugadorposicion_DD EQ jugadorposicion.File_Number 2
+
+                // 6. Guardar Found INMEDIATAMENTE (doc: Move (Found) to bFound)
+                Move (Found) to bExiste
+
+                // 7. Si ya existe, mensaje y NO guardar
+                If (bExiste) Begin
+                    Send UserError "El jugador ya tiene esa posicion asignada."
+                End
+                Else Begin
+                    // 8. Cargar la posicion en oposicion_DD (de la cadena)
+                    //    para que el ATTACH escriba la FK al guardar
+                    Send Clear of oposicion_DD
+                    Move iPosicionID to posicion.ID
+                    Send Request_Find of oposicion_DD EQ posicion.File_Number 1
+
+                    // 9. Guardar: el ATTACH aplasta JugadorID (de ojugador_DD)
+                    //    y PosicionID (de oposicion_DD) en jugadorposicion
+                    Send Request_Save of ojugadorposicion_DD
+
+                    // 10. Refrescar la lista derecha
+                    Send FindFromTop of oListJugador
+                End
             End_Procedure
         End_Object
 
-        // ============================================
-        // SPRINT 5 - RAMA 2: BOTON QUITAR
-        // Borra lo que esta clicado en la lista derecha.
-        // La lista carga en el buffer del Main (ojugadorposicion_DD)
-        // cada fila clicada, asi que Request_Delete borra esa fila.
-        // ============================================
         Object oQuitarBtn is a cWebMenuItem
             Set psCaption to "Quitar posicion"
             Procedure OnClick
                 Send Request_Delete of ojugadorposicion_DD
-                // Refrescar la lista del jugador para ver el cambio
                 Send RefreshListFromDD of oListJugador
             End_Procedure
         End_Object
