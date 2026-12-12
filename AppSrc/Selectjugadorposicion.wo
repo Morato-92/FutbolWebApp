@@ -1,0 +1,131 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cWebMenuGroup.pkg
+Use cWebMenuItem.pkg
+Use cWebForm.pkg
+Use cjugadorposicionDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cligaDataDictionary.dd
+
+Object oSelectjugadorposicion is a cWebView
+    Set peWebViewStyle to wvsDrillDown
+    Set peViewType to vtSelect
+    Set psCaption to "Posiciones del jugador"
+    Set piMaxWidth to 1024
+    Set piColumnCount to 6
+    Set peLayoutType to ltGrid
+    Set pbShowCaption to False
+
+    // ===== ESTRUCTURA PRINCIPAL =====
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    // oposicion "de la estructura": padre de jugadorposicion
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    // jugadorposicion con DOS servidores (jugador + posicion)
+    // + Constrain_File para acotar al jugador
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
+    // DD INDEPENDIENTE (fuera de la cadena) para la lista de TODAS
+    Object oposicionesTotales_DD is a cposicionDataDictionary
+    End_Object
+
+    // MAIN = PADRE (jugador), patron de la doc (OrderHea = D)
+    Set Main_DD to ojugador_DD
+    Set Server to ojugador_DD
+
+    Object oWebMainPanel is a cWebPanel
+        Set piRowCount to 2
+        Set psRowHeights to "auto/auto"
+
+        // LISTA IZQUIERDA: todas las posiciones (DD huérfano)
+        Object oListTodas is a cWebList
+            Set piColumnSpan to 13
+            Set pbShowHeader to True
+            Set psCaption to "Todas las posiciones"
+            Set piColumnIndex to 0
+            Set piRowIndex to 0
+            Set Server to oposicionesTotales_DD
+            Set piHeight to 200
+            Object oColTodas is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posicion"
+            End_Object
+        End_Object
+
+        // LISTA DERECHA: posiciones del jugador (hijo constrenido)
+        Object oListJugador is a cWebList
+            Set piColumnSpan to 13
+            Set pbShowHeader to True
+            Set psCaption to "Posiciones del jugador"
+            Set piColumnIndex to 0
+            Set piRowIndex to 1
+            Set Server to ojugadorposicion_DD
+            Set piHeight to 200
+            Object oColJugador is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posicion"
+            End_Object
+        End_Object
+
+        WebSetResponsive piColumnCount rmMobile to 6
+    End_Object
+
+    // Botones vacios (los llenaremos en las ramas 2 y 3)
+    Object oActionGroup is a cWebMenuGroup
+        Set psGroupName to "MainActions"
+
+        Object oAnadirBtn is a cWebMenuItem
+            Set psCaption to "Anadir posicion"
+            Procedure OnClick
+                // TODO: Rama 3
+            End_Procedure
+        End_Object
+
+        Object oQuitarBtn is a cWebMenuItem
+            Set psCaption to "Quitar posicion"
+            Procedure OnClick
+                // TODO: Rama 2
+            End_Procedure
+        End_Object
+    End_Object
+
+    // ============================================
+    // SPRINT 5: SEEDING (doc oficial "Data Aware Lists")
+    // "seed the data dictionary with the first record...
+    //  this seeding will cause the list to fill its rows"
+    // ============================================
+    Procedure OnLoad
+        Forward Send OnLoad
+
+        // Sembrar la lista de TODAS (posicion, indice 1 = PK ID)
+        Send Find of oposicionesTotales_DD FIRST_RECORD 1
+
+        // Sembrar la lista del jugador (jugadorposicion, indice por JugadorID)
+        Send Find of ojugadorposicion_DD FIRST_RECORD 2
+    End_Procedure
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+        Send SetHeaderCaption "Posiciones del jugador"
+        Send SetBreadcrumbCaption "Posiciones"
+    End_Procedure
+End_Object
