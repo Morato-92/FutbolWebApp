@@ -6,6 +6,7 @@ Use cWebColumn.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebDragDropHelper.pkg
 Use cjugadorposicionDataDictionary.dd
 Use cjugadorDataDictionary.dd
 Use cposicionDataDictionary.dd
@@ -24,24 +25,19 @@ Object oSelectjugadorposicion is a cWebView
     // ===== ESTRUCTURA PRINCIPAL =====
     Object oliga_DD is a cligaDataDictionary
     End_Object
-
     Object oequipo_DD is a cequipoDataDictionary
         Set DDO_Server to oliga_DD
     End_Object
-
     Object ojugador_DD is a cjugadorDataDictionary
         Set DDO_Server to oequipo_DD
     End_Object
-
     Object oposicion_DD is a cposicionDataDictionary
     End_Object
-
     Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
         Set DDO_Server to ojugador_DD
         Set DDO_Server to oposicion_DD
         Set Constrain_File to jugador.File_Number
     End_Object
-
     Object oposicionesTotales_DD is a cposicionDataDictionary
     End_Object
 
@@ -87,13 +83,83 @@ Object oSelectjugadorposicion is a cWebView
         WebSetResponsive piColumnCount rmMobile to 6
     End_Object
 
+    // ============================================
+    // SPRINT 5 - RAMA 4: DRAG AND DROP
+    // Cada lista es a la vez origen y destino
+    // (doc: "both a Drag Source and a Drop Target")
+    // ============================================
+    Object oDragDropHelper is a cWebDragDropHelper
+        Send RegisterDragSource oListTodas C_WebDragListRow
+        Send RegisterDropTarget oListTodas C_WebDropListRow
+        Send RegisterDragSource oListJugador C_WebDragListRow
+        Send RegisterDropTarget oListJugador C_WebDropListRow
+
+        // Firma literal de la doc:
+        // Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+        Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+            Integer iJugadorID
+            Integer iPosicionID
+            Integer iJPID
+            Boolean bExiste
+            Boolean bFound
+            RowID riDragged
+            tWebListDragData listDragData
+
+            // Sacar el RowId de lo arrastrado (doc: DeserializeRowID(listDragData.data.sRowId))
+            Get DragData of hoDragSource to listDragData
+            Move (DeserializeRowID(listDragData.data.sRowId)) to riDragged
+            If (IsNullRowID(riDragged)) Function_Return
+
+            // ===== CASO AÑADIR: oListTodas -> oListJugador =====
+            If (hoDragSource = oListTodas and hoDropTarget = oListJugador) Begin
+                // El RowId es de la tabla posicion. Cargar buffer para leer su ID
+                // (doc: Move (FindByRowID(Customer.File_Number, ri)) To bFound)
+                Move (FindByRowID(posicion.File_Number, riDragged)) to bFound
+                If (not(bFound)) Function_Return
+                Move posicion.ID to iPosicionID   // leer ANTES de cualquier Clear
+
+                Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
+
+                // Buscar duplicado (logica probada en Rama 3)
+                Send Clear of ojugadorposicion_DD
+                Move iJugadorID to jugadorposicion.JugadorID
+                Move iPosicionID to jugadorposicion.PosicionID
+                Send Request_Find of ojugadorposicion_DD EQ jugadorposicion.File_Number 2
+                Move (Found) to bExiste
+
+                If (bExiste) Begin
+                    Send UserError "El jugador ya tiene esa posicion asignada."
+                End
+                Else Begin
+                    // Cargar posicion en oposicion_DD para el ATTACH (Rama 3)
+                    Send Clear of oposicion_DD
+                    Move iPosicionID to posicion.ID
+                    Send Request_Find of oposicion_DD EQ posicion.File_Number 1
+                    Send Request_Save of ojugadorposicion_DD
+                    Send FindFromTop of oListJugador
+                End
+            End
+
+            // ===== CASO QUITAR: oListJugador -> oListTodas =====
+            If (hoDragSource = oListJugador and hoDropTarget = oListTodas) Begin
+                // El RowId es de jugadorposicion. Cargar buffer para leer su ID
+                Move (FindByRowID(jugadorposicion.File_Number, riDragged)) to bFound
+                If (not(bFound)) Function_Return
+                Move jugadorposicion.ID to iJPID
+
+                // Cargar el DDO y borrar (mismo patron Request_Find EQ + Delete)
+                Send Clear of ojugadorposicion_DD
+                Move iJPID to jugadorposicion.ID
+                Send Request_Find of ojugadorposicion_DD EQ jugadorposicion.File_Number 1
+                Send Request_Delete of ojugadorposicion_DD
+                Send FindFromTop of oListJugador
+            End
+        End_Procedure
+    End_Object
+
     Object oActionGroup is a cWebMenuGroup
         Set psGroupName to "MainActions"
 
-        // ============================================
-        // SPRINT 5 - RAMA 3: BOTON ANADIR
-        // Sintaxis segun doc oficial Request_Find y Found
-        // ============================================
         Object oAnadirBtn is a cWebMenuItem
             Set psCaption to "Anadir posicion"
             Procedure OnClick
@@ -101,42 +167,23 @@ Object oSelectjugadorposicion is a cWebView
                 Integer iPosicionID
                 Boolean bExiste
 
-                // 1. ID del jugador (siempre el mismo, viene from-parent)
                 Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
-
-                // 2. ID de la posicion clicada en la lista izquierda
                 Get Field_Current_Value of oposicionesTotales_DD Field posicion.ID to iPosicionID
 
-                // 3. Limpiar buffer del DD (doc: Send Clear of oDD)
                 Send Clear of ojugadorposicion_DD
-
-                // 4. Meter valores en el FILE buffer para la busqueda
-                //    (doc: Move 12 to Customer.Id)
                 Move iJugadorID to jugadorposicion.JugadorID
                 Move iPosicionID to jugadorposicion.PosicionID
-
-                // 5. Buscar si ya existe (doc: Send Request_Find of oDD EQ File_Number index)
                 Send Request_Find of ojugadorposicion_DD EQ jugadorposicion.File_Number 2
-
-                // 6. Guardar Found INMEDIATAMENTE (doc: Move (Found) to bFound)
                 Move (Found) to bExiste
 
-                // 7. Si ya existe, mensaje y NO guardar
                 If (bExiste) Begin
                     Send UserError "El jugador ya tiene esa posicion asignada."
                 End
                 Else Begin
-                    // 8. Cargar la posicion en oposicion_DD (de la cadena)
-                    //    para que el ATTACH escriba la FK al guardar
                     Send Clear of oposicion_DD
                     Move iPosicionID to posicion.ID
                     Send Request_Find of oposicion_DD EQ posicion.File_Number 1
-
-                    // 9. Guardar: el ATTACH aplasta JugadorID (de ojugador_DD)
-                    //    y PosicionID (de oposicion_DD) en jugadorposicion
                     Send Request_Save of ojugadorposicion_DD
-
-                    // 10. Refrescar la lista derecha
                     Send FindFromTop of oListJugador
                 End
             End_Procedure
