@@ -1,4 +1,19 @@
-Use cWebResourceManager.pkg
+﻿Use cWebResourceManager.pkg
 
 Object oWebResourceManager is a cWebResourceManager
+
+    // ============================================
+    // SPRINT 6 - RAMA 3: registrar la carpeta de subida
+    // Doc RegisterUploadFolder: "send this message from
+    // End_Construct_Object or during object creation".
+    // Doc: "Subfolders inherit these permissions".
+    // ============================================
+    Procedure End_Construct_Object
+        String sPath
+        Forward Send End_Construct_Object
+
+        Get psDataPath of (phoWorkspace(ghoApplication)) to sPath
+        Send RegisterUploadFolder (sPath + "\Uploads\")
+    End_Procedure
+
 End_Object
