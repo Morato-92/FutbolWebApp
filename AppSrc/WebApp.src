@@ -113,9 +113,9 @@ Object oWebApp is a cWebApp
                     // SPRINT 6 - RAMA 3: item de menu para la subida
                     // (mismo patron que oSelectfromjugadorsItem1)
                     // ============================================
-                    Object oSubidaFicherosItem is a cWebMenuItem
-                        Set psCaption to "Subida de ficheros"
-                        WebRegisterPath ntNavigateBegin oSubidaFicheros
+                       Object oSubirFilesItem is a cWebMenuItem
+                        Set psCaption to "Subir ficheros"
+                        WebRegisterPath ntNavigateBegin oSubirFiles
                         Procedure OnClick
                             Forward Send OnClick
                                 Send NavigatePath
@@ -204,7 +204,7 @@ Object oWebApp is a cWebApp
     Use Zoomentrenador.wo
     Use Selectjugador.wo
     Use Zoomjugador.wo
-    Use SubidaFicheros.wo   // <<< NUEVO (Use)
+    Use SubirFiles.wo   // <<< NUEVO (Use)
     Set phoDefaultView to oDashboard
 
 End_Object
