@@ -23,13 +23,14 @@ Aplicación web de gestión de fútbol sobre MySQL 8.0, desarrollada con DataFle
 Ramas: `main` = entregable estable (Sprints 1 a 4, tags `v1.0` a `v1.4`) | `develop` = rama de integración. Cada hito del sprint se desarrolló en una rama `feature/*` y se integró a `develop` mediante Pull Request con *merge commit* (historial auditable en la pestaña Pull requests > Closed).
 
 ## Changelog
-**v1.6 (Sprint 6): Filtros y Subida de Ficheros.**
-  - **Filtros en `Selectjugador`:** Implementación de filtros combinados (AND) por Liga, Equipo y Nacionalidad.
-  - **Arquitectura de Filtros:** Uso de `OnConstrain` en los DDOs (`oliga_DD`, `oequipo_DD`, `ojugador_DD`) con herencia de restricciones padre-hijo.
-  - **Combos Manuales:** Relleno manual de `cWebCombo` mediante `OnFill` y `AddComboItem`. Lectura de la clave seleccionada usando `OnChange` y `sNewValue` (doc `cWebCombo`).
-  - **Subida de Ficheros:** Vista `SubidaFicheros` con `cWebFileUploadButton` (filtrado `.txt` vía `psAccept`).
-  - **Drag & Drop de Ficheros:** Extensión de la zona de drop al panel mediante `phoDropZone` (doc `cWebFileUploadButton`).
-  - **Seguridad:** Registro de la carpeta de subida mediante `RegisterUploadFolder` en `End_Construct_Object` del `WebResourceManager`.
+- **v1.6 (Sprint 6): Filtros y Subida de Ficheros.**
+  - **Filtros combinados (AND)** por Liga, Equipo y Nacionalidad en `Selectjugador` y `Selectentrenador`.
+  - **Arquitectura:** `OnConstrain` en los DDOs con herencia padre-hijo (doc Constrain).
+  - **Combos manuales:** `OnFill` + `AddComboItem` (clave, visible) y lectura con `OnChange(sNewValue)` + `pbServerOnChange` (doc cWebCombo).
+  - **Nacionalidad:** usa `Description` como clave porque la tabla guarda texto, no código (doc cWebCombo: value=description).
+  - **Subida de PDFs:** vista `oSubirFiles` con `cWebFileUploadButton` (`psAccept ".pdf"`) y `cWebDragDropFileHelper` con 2 `cWebGroup` como zonas de drop (blanco/negro).
+  - **Validación:** `Right(sFileName, 4)` para comprobar extensión; `Function_Return ""` cancela la subida si no es PDF (doc OnFileUpload).
+  - **Seguridad:** `RegisterUploadFolder` en `End_Construct_Object` del `WebResourceManager` (doc).
 - **v1.5 (Sprint 5): JugadorPosición (Muchos a Muchos).** Gestión completa de la relación entre jugadores y posiciones. 
   - **Zoomjugador:** WebList de posiciones del jugador con nombres (patrón de dos `DDO_Server` para padres simultáneos + `Constrain_File`).
   - **Selectjugadorposicion:** Vista con dos `cWebList` (todas las posiciones y las del jugador). Pobladado mediante "seeding" (`Find` en `OnLoad`) según documentación oficial.
