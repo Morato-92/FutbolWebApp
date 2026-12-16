@@ -1,0 +1,59 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebFileUploadButton.pkg
+
+Object oSubidaFicheros is a cWebView
+    Set peWebViewStyle to wvsDrillDown
+    Set peViewType to vtUndefined
+    Set psCaption to "Subida de ficheros"
+    Set piMaxWidth to 1024
+    Set piColumnCount to 6
+    Set peLayoutType to ltGrid
+    Set pbShowCaption to False
+
+    // ============================================
+    // SPRINT 6 - RAMA 3: SUBIDA DE FICHEROS
+    // cWebFileUploadButton con phoDropZone extendido al panel
+    // (doc: "can be set to panels, views or even the entire web app
+    //  to extend the drop zone")
+    // Solo .txt (doc psAccept)
+    // ============================================
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+        Set piHeight to 300
+        Set psCaption to "Arrastra un .txt aqui o usa el boton"
+
+        // Boton que abre el explorador (doc cWebFileUploadButton)
+        Object oFileUploadBtn is a cWebFileUploadButton
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set piRowIndex to 0
+            Set psCaption to "Subir archivo"
+            Set psAccept to ".txt"   // doc psAccept -> solo .txt
+
+            // Extender la zona de drop al panel entero
+            // (doc: "phoDropZone ... can be set to panels")
+            Set phoDropZone to oWebMainPanel
+
+            // Doc OnFileUpload: ruta ABSOLUTA de guardado
+            Function OnFileUpload String sFileName Integer iBytes String sMime Returns String
+                String sPath
+                Get psDataPath of (phoWorkspace(ghoApplication)) to sPath
+                Move (sPath + "\Uploads\" + sFileName) to sPath
+                Function_Return sPath
+            End_Function
+
+            // Tras subir: confirmación
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Forward Send OnFileFinished sFileName sLocalPath
+                Send ShowInfoBox ("Archivo subido: " * sFileName)
+            End_Procedure
+        End_Object
+    End_Object
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+        Send SetHeaderCaption "Subida de ficheros"
+        Send SetBreadcrumbCaption "Ficheros"
+    End_Procedure
+End_Object
